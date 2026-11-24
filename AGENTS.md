@@ -34,7 +34,7 @@ WebSocket-based calculation backend for the Yutovo editor.
 - Do not create anonymous namespaces. Declare file-local helpers as `static` functions inside the named project namespace.
 
 ### Parenthesized expressions
-Never leave two blank lines in a row — use at most one blank line between definitions or statements.
+Never leave two blank lines in a row — use at most one blank line between definitions or statements. This rule only collapses runs of two or more blank lines: do not remove blank lines down to zero where the code separates definitions or statement blocks with a single blank line — that blank line stays.
 
 Comments that precede a function, method, or class (header/descriptive comments above the definition) start with a capital letter; comments inside a function body start with a lowercase letter.
 

@@ -729,6 +729,30 @@ void CalculatorSolver::ListIdentifiers(const rapidjson::Document& request, rapid
 
     reply.AddMember("Operations", operations_arr, alloc);
 
+    //the call keywords of the grammar are statements, not operations - they get their own color
+    std::vector<std::u32string> builtin_statements;
+    real_parser.ListBuiltinStatements(builtin_statements);
+    integer_parser.ListBuiltinStatements(builtin_statements);
+    rational_parser.ListBuiltinStatements(builtin_statements);
+    complex_parser.ListBuiltinStatements(builtin_statements);
+    array_real_parser.ListBuiltinStatements(builtin_statements);
+    symbolic_real_parser.ListBuiltinStatements(builtin_statements);
+
+    //remove duplicates
+    std::sort(builtin_statements.begin(), builtin_statements.end());
+    builtin_statements.erase(std::unique(builtin_statements.begin(), builtin_statements.end()), builtin_statements.end());
+
+    rapidjson::Value statements_arr(rapidjson::kArrayType);
+    for (auto& f : builtin_statements)
+    {
+        rapidjson::Value st;
+        st.SetObject();
+        st.AddMember("name", rapidjson::Value((boost::locale::conv::utf_to_utf<char>(f)).c_str(), alloc), alloc);
+        statements_arr.PushBack(st, alloc);
+    }
+
+    reply.AddMember("Statements", statements_arr, alloc);
+
     real_parser.ListUserStrings(user_strings);
     integer_parser.ListUserStrings(user_strings);
     rational_parser.ListUserStrings(user_strings);
