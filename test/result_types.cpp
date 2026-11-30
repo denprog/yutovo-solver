@@ -107,6 +107,56 @@ TEST_F(SolverTest, solve_auto_with_results_order)
     ASSERT_EQ(reply["result_type"].GetInt(), static_cast<int>(ResultType::SYMBOLIC_REAL));
 }
 
+TEST_F(SolverTest, solve_auto_log_base)
+{
+    auto make_editor_order_request =
+        [&](const char* expression)
+        {
+            auto request = MakeRequest(ResultType::AUTO, expression);
+            auto& alloc = request.GetAllocator();
+            rapidjson::Value order(rapidjson::kArrayType);
+            order.PushBack(static_cast<int>(ResultType::REAL), alloc);
+            order.PushBack(static_cast<int>(ResultType::INTEGER), alloc);
+            order.PushBack(static_cast<int>(ResultType::RATIONAL), alloc);
+            order.PushBack(static_cast<int>(ResultType::COMPLEX), alloc);
+            order.PushBack(static_cast<int>(ResultType::ARRAY_REAL), alloc);
+            order.PushBack(static_cast<int>(ResultType::VECTOR_REAL), alloc);
+            order.PushBack(static_cast<int>(ResultType::VECTOR_RATIONAL), alloc);
+            order.PushBack(static_cast<int>(ResultType::VECTOR_COMPLEX), alloc);
+            order.PushBack(static_cast<int>(ResultType::SYMBOLIC_REAL), alloc);
+            order.PushBack(static_cast<int>(ResultType::SYMBOLIC_RATIONAL), alloc);
+            order.PushBack(static_cast<int>(ResultType::SYMBOLIC_COMPLEX), alloc);
+            request.AddMember("results_order", order, alloc);
+            return request;
+        };
+
+    //an undefined x keeps the logarithm symbolic: the vector parsers must not intercept with an empty result
+    rapidjson::Document reply;
+    solver->Solve(make_editor_order_request("log:2,(x)"), reply);
+    ASSERT_FALSE(reply.HasMember("error")) << "Unexpected solver error";
+    ASSERT_EQ(reply["result_type"].GetInt(), static_cast<int>(ResultType::SYMBOLIC_REAL));
+
+    solver->Solve(make_editor_order_request("log:a,(x)"), reply);
+    ASSERT_FALSE(reply.HasMember("error")) << "Unexpected solver error";
+    ASSERT_EQ(reply["result_type"].GetInt(), static_cast<int>(ResultType::SYMBOLIC_REAL));
+
+    //'a' is the unit are in the numeric parsers, so the real parser evaluates log_are(2)
+    solver->Solve(make_editor_order_request("log:a,(2)"), reply);
+    ASSERT_FALSE(reply.HasMember("error")) << "Unexpected solver error";
+    ASSERT_EQ(reply["result_type"].GetInt(), static_cast<int>(ResultType::REAL));
+    ASSERT_EQ(reply["mantissa"].GetString(), std::string("0.151"));
+
+    solver->Solve(make_editor_order_request("ln(x)"), reply);
+    ASSERT_FALSE(reply.HasMember("error")) << "Unexpected solver error";
+    ASSERT_EQ(reply["result_type"].GetInt(), static_cast<int>(ResultType::SYMBOLIC_REAL));
+
+    //the derivative of the base logarithm computes symbolically
+    solver->Solve(make_editor_order_request("derivative((log:a,(x)),x)"), reply);
+    ASSERT_FALSE(reply.HasMember("error")) << "Unexpected solver error";
+    ASSERT_EQ(reply["result_type"].GetInt(), static_cast<int>(ResultType::SYMBOLIC_REAL));
+    ASSERT_NE(reply["json"].GetString(), std::string()) << "Empty symbolic result json";
+}
+
 TEST_F(SolverTest, auto_wrong_expression_returns_error_object)
 {
     for (const char* expr : {";", "="})
