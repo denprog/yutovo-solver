@@ -32,6 +32,7 @@ WebSocket-based calculation backend for the Yutovo editor.
 - When splitting an expression across lines, indent the continuation by 4 spaces.
 - Do not use `(void)var;` to silence unused-variable warnings. Remove the variable name from the signature, rewrite the loop to avoid the unused binding, when the name is needed conditionally.
 - Do not create anonymous namespaces. Declare file-local helpers as `static` functions inside the named project namespace.
+- Function definitions in a .cpp file must follow exactly the same order as their declarations in the corresponding header.
 
 ### Parenthesized expressions
 Never leave two blank lines in a row — use at most one blank line between definitions or statements. This rule only collapses runs of two or more blank lines: do not remove blank lines down to zero where the code separates definitions or statement blocks with a single blank line — that blank line stays.

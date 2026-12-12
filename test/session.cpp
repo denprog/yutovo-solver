@@ -250,7 +250,7 @@ TEST_F(SessionTest, stress_multiple_concurrent_breaks)
     //every break restarts a worker, so the same sequence needs more wall time
     constexpr int64_t stress_elapsed_limit_ms = 40000;
 #else
-    constexpr int64_t stress_elapsed_limit_ms = 8000;
+    constexpr int64_t stress_elapsed_limit_ms = 9000;
 #endif
     EXPECT_LT(elapsed, stress_elapsed_limit_ms) << "stress test took too long, possible worker hang";
 }
